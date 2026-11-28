@@ -1,0 +1,24 @@
+{
+  "name": "adsense-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js && node test.js --pg && node test-store.js && node test-sync.js",
+    "dev:memdb": "node scripts/dev-memdb.js",
+    "worker": "node scripts/worker.js",
+    "sync": "node scripts/sync.js",
+    "auth": "node scripts/get-refresh-token.js",
+    "reset-password": "node scripts/reset-password.js",
+    "verify": "node scripts/verify.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "node-cron": "^4.6.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "pg-mem": "^3.0.14"
+  }
+}

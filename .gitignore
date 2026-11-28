@@ -1,0 +1,6 @@
+node_modules/
+frontend/dist/
+.env
+backend/.env
+# runtime data: users, settings and the token-signing key
+backend/data/

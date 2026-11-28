@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdSense Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem('theme');document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:'dark'}catch(e){}</script>
+</head>
+<body>
+<div id="login" class="login hidden">
+  <div class="login-hero">
+    <div class="logo-mark big"></div>
+    <h1>AdSense Hub</h1>
+    <p>Every site, every filter, one dashboard. Give each teammate exactly the data they should see.</p>
+    <ul>
+      <li>Full AdSense filter &amp; metric catalogue</li>
+      <li>Admin &rarr; sub-admin access control</li>
+      <li>Compare periods, save views, export CSV</li>
+    </ul>
+  </div>
+  <form id="loginForm" class="login-card">
+    <h2>Welcome back</h2>
+    <p class="muted">Sign in to your dashboard</p>
+    <label class="fld">Username<input name="username" autocomplete="username" required autofocus></label>
+    <label class="fld">Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <div id="loginErr" class="err"></div>
+    <button class="btn primary lg" type="submit">Sign in</button>
+  </form>
+</div>
+
+<div id="app" class="app hidden">
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top"><div class="logo-mark"></div><div><div class="sb-title">AdSense Hub</div><div class="sb-sub" id="modeBadge"></div></div></div>
+    <nav id="tabs" class="sb-nav"></nav>
+    <div class="sb-foot">
+      <button class="nav-btn" id="themeBtn"></button>
+      <div class="usercard"><div class="avatar" id="avatar"></div><div class="u-meta"><div class="u-name" id="uName"></div><div class="u-role" id="uRole"></div></div></div>
+      <div class="two-btn"><button class="btn small" id="pwBtn">Password</button><button class="btn small" id="logoutBtn">Sign out</button></div>
+    </div>
+  </aside>
+  <div class="content">
+    <div class="mobile-bar"><button class="icon-btn" id="menuBtn" aria-label="Menu"></button><b>AdSense Hub</b></div>
+    <main>
+      <section id="view-dashboard"></section>
+      <section id="view-reports" class="hidden"></section>
+      <section id="view-admin" class="hidden">
+        <div class="admin-head" id="adminHead">
+          <div><h1 class="page-title">Admin</h1><div class="page-sub">Add sub-admins, connect Google AdSense and review activity.</div></div>
+          <div class="tabs" id="adminTabs" role="tablist" aria-label="Admin sections">
+            <button class="tab" role="tab" data-t="users">Sub-admins</button>
+            <button class="tab" role="tab" data-t="connections">Connections</button>
+            <button class="tab" role="tab" data-t="activity">Activity</button>
+          </div>
+        </div>
+        <section id="view-users"></section>
+        <section id="view-connections" class="hidden"></section>
+        <section id="view-activity" class="hidden"></section>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="modal" class="modal hidden"><div class="modal-body" id="modalBody"></div></div>
+<div id="toast" class="toast hidden"></div>
+<datalist id="valuesList"></datalist>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="app.js"></script>
+<script src="reports.js"></script>
+<script src="overview.js"></script>
+<script src="connections.js"></script>
+</body>
+</html>

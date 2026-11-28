@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Theme previews</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Figtree',system-ui,sans-serif;background:#0d0e13;color:#e8eaf2;padding:36px 20px 80px;-webkit-font-smoothing:antialiased}
+.intro{max-width:1180px;margin:0 auto 30px}.intro h1{font-size:26px;font-weight:800;letter-spacing:-.5px}.intro p{color:#9aa1b6;margin-top:6px}
+.label{max-width:1180px;margin:46px auto 12px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.label b{font-size:20px;font-weight:800;letter-spacing:-.3px}.label span{color:#9aa1b6}
+.label i{font-style:normal;background:#222637;color:#c9cffa;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:700}
+.frame{position:relative;max-width:1180px;margin:0 auto;height:690px;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);isolation:isolate}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.up{opacity:0;transform:translateY(14px);animation:up .7s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--d,0)*90ms)}
+@keyframes up{to{opacity:1;transform:none}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s .3s cubic-bezier(.5,0,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes drawTo{to{stroke-dashoffset:var(--to)}}
+.fade{opacity:0;animation:fade 1.2s 1s forwards}@keyframes fade{to{opacity:1}}
+.grow{transform-origin:left;transform:scaleX(0);animation:grow 1.2s .5s cubic-bezier(.2,.7,.2,1) forwards}@keyframes grow{to{transform:scaleX(1)}}
+.pulse{animation:pulse 2s infinite}@keyframes pulse{0%{r:5;opacity:1}100%{r:14;opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}}
+
+/* ============ A · AURORA (dark glass) ============ */
+.tA{background:#060914;color:#eef1ff;display:grid;grid-template-columns:230px 1fr}
+.tA .blob{position:absolute;border-radius:50%;filter:blur(90px);z-index:-1;opacity:.55}
+.tA .b1{width:520px;height:520px;background:#6d28d9;left:-120px;top:-160px}.tA .b2{width:480px;height:480px;background:#0891b2;right:-100px;bottom:-180px}.tA .b3{width:300px;height:300px;background:#db2777;right:25%;top:-140px;opacity:.28}
+.tA .glass{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:20px}
+.tA aside{margin:16px 0 16px 16px;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.tA .logo{display:flex;align-items:center;gap:10px;padding:0 8px 18px;font-weight:800;font-size:16px}
+.tA .mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#8b5cf6,#22d3ee);display:grid;place-items:center;box-shadow:0 8px 24px rgba(139,92,246,.5)}
+.tA .nav{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;color:#9ea6c9;font-weight:600;font-size:14px;transition:.25s}
+.tA .nav:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tA .nav.on{color:#fff;background:linear-gradient(135deg,rgba(139,92,246,.55),rgba(34,211,238,.3));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 8px 24px rgba(99,102,241,.3)}
+.tA .user{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;background:rgba(255,255,255,.06)}
+.tA .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f472b6,#8b5cf6);display:grid;place-items:center;font-weight:800}
+.tA main{padding:22px 24px 20px 20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.tA .head{display:flex;justify-content:space-between;align-items:center}
+.tA h2{font-size:25px;font-weight:800;letter-spacing:-.6px}.tA .sub{color:#8e97bd;font-size:13px;margin-top:3px}
+.tA .seg{display:flex;padding:4px;gap:2px;border-radius:14px}.tA .seg span{padding:7px 13px;border-radius:10px;font-size:12.5px;font-weight:700;color:#9ea6c9}
+.tA .seg .on{background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;box-shadow:0 6px 18px rgba(99,102,241,.5)}
+.tA .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tA .kpi{padding:16px 18px;position:relative;overflow:hidden;transition:.35s}
+.tA .kpi:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.28)}
+.tA .kpi .l{display:flex;justify-content:space-between;color:#9ea6c9;font-size:12.5px;font-weight:600}
+.tA .kpi .v{font-size:27px;font-weight:800;letter-spacing:-.8px;margin:8px 0 2px}
+.tA .chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:#34d399;background:rgba(52,211,153,.14);border-radius:99px;padding:3px 9px}
+.tA .kpi svg.sp{position:absolute;right:0;bottom:0;width:62%;height:48px;opacity:.9}
+.tA .row{display:grid;grid-template-columns:1.9fr 1fr;gap:14px;flex:1;min-height:0}
+.tA .card{padding:18px 20px;display:flex;flex-direction:column;min-width:0}
+.tA .card h3{font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center}.tA .card h3 small{font-size:12px;color:#8e97bd;font-weight:600}
+.tA .chartbox{flex:1;min-height:0;margin-top:8px}.tA .chartbox svg{width:100%;height:100%}
+.tA .donutwrap{display:flex;align-items:center;gap:16px;flex:1}.tA .donutwrap svg{width:132px;height:132px;transform:rotate(-90deg)}
+.tA .legend{display:grid;gap:10px;font-size:13px;font-weight:600;flex:1}.tA .legend div{display:flex;justify-content:space-between;align-items:center;gap:8px}.tA .legend i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:8px}
+.tA .site{margin-top:11px}.tA .site div{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:5px}.tA .site em{font-style:normal;color:#9ea6c9}
+.tA .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.tA .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8b5cf6,#22d3ee)}
+
+/* ============ B · OBSIDIAN LIME (dark bento + spotlight) ============ */
+.tB{background:#08080a;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;padding:18px 26px;display:flex;flex-direction:column;gap:16px;font-feature-settings:"tnum"}
+.tB .glowtop{position:absolute;left:50%;top:-220px;width:760px;height:380px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(163,230,53,.28),transparent);z-index:-1;filter:blur(20px)}
+.tB .nav{align-self:center;display:flex;align-items:center;gap:6px;padding:6px;border-radius:99px;background:rgba(24,24,28,.8);border:1px solid #26262c;backdrop-filter:blur(14px)}
+.tB .nav .lg{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 6px;font-weight:800}
+.tB .nav .lg b{width:28px;height:28px;border-radius:50%;background:#a3e635;display:grid;place-items:center;color:#10170a}
+.tB .nav span.t{padding:8px 16px;border-radius:99px;font-size:13.5px;font-weight:600;color:#9a9aa5}
+.tB .nav span.t.on{background:#a3e635;color:#10170a;font-weight:800}
+.tB .nav .av{width:32px;height:32px;border-radius:50%;background:#26262c;display:grid;place-items:center;font-weight:800;font-size:13px;margin-left:8px}
+.tB .bento{flex:1;min-height:0;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:1.25fr 1fr;gap:14px}
+.tB .cell{--mx:50%;--my:50%;position:relative;background:#101013;border:1px solid #232328;border-radius:22px;padding:20px 22px;overflow:hidden;transition:border-color .3s}
+.tB .cell:before{content:'';position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(163,230,53,.13),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+.tB .cell:hover{border-color:#3a4a1c}.tB .cell:hover:before{opacity:1}
+.tB .hero{grid-column:1/8;grid-row:1}.tB .c2{grid-column:8/13;grid-row:1}
+.tB .c3{grid-column:1/5;grid-row:2}.tB .c4{grid-column:5/9;grid-row:2}.tB .c5{grid-column:9/13;grid-row:2}
+.tB .eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7c7c88}
+.tB .big{font-size:58px;font-weight:800;letter-spacing:-2.5px;line-height:1.02;margin-top:6px;font-family:'Figtree'}
+.tB .big sup{font-size:26px;color:#a3e635;letter-spacing:0;vertical-align:top;margin-right:3px;position:relative;top:8px}
+.tB .pill{display:inline-flex;gap:5px;align-items:center;background:rgba(163,230,53,.14);color:#bef264;font-weight:800;font-size:12.5px;border-radius:99px;padding:4px 11px;margin-top:10px}
+.tB .hero .ch{position:absolute;left:0;right:0;bottom:0;height:58%}.tB .hero .ch svg{width:100%;height:100%}
+.tB .mini{display:flex;justify-content:space-between;align-items:flex-start;height:100%}
+.tB .mini .v{font-size:34px;font-weight:800;letter-spacing:-1.2px;margin-top:8px}.tB .mini .ring{width:96px;height:96px}
+.tB .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tB .list{margin-top:12px;display:grid;gap:11px}.tB .li{display:grid;grid-template-columns:96px 1fr 62px;align-items:center;gap:10px;font-size:13px;font-weight:600}
+.tB .li .bar{height:8px;border-radius:9px;background:#1c1c21;overflow:hidden}.tB .li .bar i{display:block;height:100%;border-radius:9px;background:#a3e635}
+.tB .li em{font-style:normal;text-align:right;font-family:'JetBrains Mono';font-size:12px;color:#c8c8d0}
+.tB .seg{display:flex;height:16px;border-radius:9px;overflow:hidden;margin:18px 0 14px;gap:3px}.tB .seg i{display:block;height:100%}
+.tB .lgd{display:grid;gap:9px;font-size:13px;font-weight:600}.tB .lgd div{display:flex;justify-content:space-between}.tB .lgd i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:8px}
+.tB .gauge{display:grid;place-items:center;margin-top:6px}.tB .gauge svg{width:210px;height:118px}
+.tB .gv{text-align:center;margin-top:-52px;font-size:34px;font-weight:800;letter-spacing:-1px}
+
+/* ============ C · SOLAR GLASS (light premium) ============ */
+.tC{background:#f3f0ff;color:#1b1840;display:flex;gap:18px;padding:18px}
+.tC .mesh{position:absolute;inset:0;z-index:-1;background:radial-gradient(520px 380px at 8% 6%,#ffd1e6 0,transparent 70%),radial-gradient(560px 420px at 92% 10%,#c8dcff 0,transparent 70%),radial-gradient(600px 460px at 70% 105%,#e1d4ff 0,transparent 70%),radial-gradient(420px 320px at 20% 100%,#ffe6c7 0,transparent 70%)}
+.tC .gl{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:24px;box-shadow:0 18px 50px rgba(88,70,180,.12)}
+.tC .rail{width:72px;padding:16px 0;display:flex;flex-direction:column;align-items:center;gap:12px;flex-shrink:0}
+.tC .rail .mk{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#4f7cff,#c04bff,#ff6fa3);box-shadow:0 10px 22px rgba(120,80,255,.4);margin-bottom:8px}
+.tC .rail .ri{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:#8a86b8;transition:.25s}
+.tC .rail .ri:hover{background:#fff;color:#4f46e5;transform:scale(1.08)}
+.tC .rail .ri.on{background:linear-gradient(135deg,#4f7cff,#8b5cf6);color:#fff;box-shadow:0 10px 22px rgba(99,102,241,.4)}
+.tC .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
+.tC .top{display:flex;justify-content:space-between;align-items:center;padding:4px 6px}
+.tC h2{font-size:28px;font-weight:800;letter-spacing:-.8px}.tC h2 span{background:linear-gradient(90deg,#4f7cff,#c04bff,#ff6fa3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tC .sub{color:#7a76a8;font-size:13.5px;margin-top:3px}
+.tC .seg{display:flex;padding:5px;gap:2px;border-radius:16px;background:rgba(255,255,255,.75)}.tC .seg span{padding:8px 15px;border-radius:12px;font-size:13px;font-weight:700;color:#7a76a8}
+.tC .seg .on{background:#1b1840;color:#fff}
+.tC .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tC .kpi{padding:18px;transition:.35s}.tC .kpi:hover{transform:translateY(-6px);box-shadow:0 26px 60px rgba(88,70,180,.2)}
+.tC .ico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff;box-shadow:0 10px 20px var(--sh)}
+.tC .kpi .v{font-size:27px;font-weight:800;letter-spacing:-.8px;margin-top:14px}.tC .kpi .l{color:#7a76a8;font-size:13px;font-weight:600;margin-top:2px}
+.tC .kpi{position:relative}.tC .kpi .tr{position:absolute;top:20px;right:18px;font-size:12px;font-weight:800;color:#0f9d6b;background:#d9f7ea;border-radius:99px;padding:4px 10px}
+.tC .grid2{display:grid;grid-template-columns:1.8fr 1fr;gap:16px;flex:1;min-height:0}
+.tC .card{padding:20px 22px;display:flex;flex-direction:column;min-width:0}
+.tC .card h3{font-size:16px;font-weight:800;display:flex;justify-content:space-between}.tC .card h3 small{color:#7a76a8;font-weight:600;font-size:12.5px}
+.tC .chartbox{flex:1;min-height:0;margin-top:10px}.tC .chartbox svg{width:100%;height:100%}
+.tC .row{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;margin-top:13px}
+.tC .row .lt{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
+.tC .row b{font-size:13.5px}.tC .row .bar{height:6px;border-radius:9px;background:#ece8ff;margin-top:6px;overflow:hidden}.tC .row .bar i{display:block;height:100%;border-radius:9px}
+.tC .row em{font-style:normal;font-weight:800;font-size:13.5px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="g" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+<symbol id="f" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="u" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.6 3.5 6"/></symbol>
+<symbol id="p" viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 01-12 0zM12 18v4"/></symbol>
+<symbol id="a" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+<symbol id="d" viewBox="0 0 24 24"><path d="M12 2v20M17 6.5C16 5 14.3 4.5 12 4.5c-3 0-4.5 1.4-4.5 3.2 0 4.6 9.500 2.300 9.500 7 0 1.900-1.700 3.300-5 3.300-2.500 0-4.300-.7-5.300-2.300"/></symbol>
+<symbol id="e" viewBox="0 0 24 24"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="c" viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></symbol>
+<symbol id="t" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
+</defs></svg>
+
+<div class="intro"><h1>Premium theme directions</h1><p>Animated, rich and layered. Hover the cards, they react. Tell me the letter you want (A, B or C), or mix pieces from more than one.</p></div>
+
+<!-- ======================= A ======================= -->
+<div class="label"><b>A · Aurora</b><span>Deep navy with glowing violet and cyan light, frosted glass cards, gradient charts.</span><i>Dark glass</i></div>
+<section class="frame tA">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <aside class="glass up" style="--d:0">
+    <div class="logo"><div class="mark"><svg class="i" style="color:#fff"><use href="#a"/></svg></div>AdSense Hub</div>
+    <div class="nav on"><svg class="i"><use href="#g"/></svg>Overview</div>
+    <div class="nav"><svg class="i"><use href="#f"/></svg>Reports</div>
+    <div class="nav"><svg class="i"><use href="#u"/></svg>Sub-admins</div>
+    <div class="nav"><svg class="i"><use href="#p"/></svg>Connections</div>
+    <div class="nav"><svg class="i"><use href="#a"/></svg>Activity</div>
+    <div class="user"><div class="av">A</div><div><b style="font-size:13px">Administrator</b><div style="font-size:11.5px;color:#8e97bd">Live data</div></div></div>
+  </aside>
+  <main>
+    <div class="head up" style="--d:1"><div><h2>Welcome back, Administrator</h2><div class="sub">Oct 30 – Nov 28, 2026 · compared with the previous 30 days</div></div>
+      <div class="seg glass"><span>Today</span><span>7D</span><span class="on">30D</span><span>90D</span><span>YTD</span></div></div>
+    <div class="kpis">
+      <div class="kpi glass up" style="--d:2"><div class="l">Estimated earnings<svg class="i" style="width:16px;color:#a78bfa"><use href="#d"/></svg></div><div class="v" data-count="30300.79" data-prefix="$" data-dec="2">$0</div><span class="chip">▲ 3.4%</span><svg class="sp" data-spark="#a78bfa" viewBox="0 0 200 48" preserveAspectRatio="none"></svg></div>
+      <div class="kpi glass up" style="--d:3"><div class="l">Page views<svg class="i" style="width:16px;color:#22d3ee"><use href="#e"/></svg></div><div class="v" data-count="3273610">0</div><span class="chip">▲ 3.2%</span><svg class="sp" data-spark="#22d3ee" viewBox="0 0 200 48" preserveAspectRatio="none"></svg></div>
+      <div class="kpi glass up" style="--d:4"><div class="l">Clicks<svg class="i" style="width:16px;color:#f472b6"><use href="#c"/></svg></div><div class="v" data-count="100056">0</div><span class="chip">▲ 4.5%</span><svg class="sp" data-spark="#f472b6" viewBox="0 0 200 48" preserveAspectRatio="none"></svg></div>
+      <div class="kpi glass up" style="--d:5"><div class="l">Page RPM<svg class="i" style="width:16px;color:#34d399"><use href="#t"/></svg></div><div class="v" data-count="9.26" data-prefix="$" data-dec="2">$0</div><span class="chip">▲ 0.3%</span><svg class="sp" data-spark="#34d399" viewBox="0 0 200 48" preserveAspectRatio="none"></svg></div>
+    </div>
+    <div class="row">
+      <div class="card glass up" style="--d:6"><h3>Performance trend<small>Estimated earnings · daily</small></h3><div class="chartbox" data-area="A"></div></div>
+      <div style="display:grid;grid-template-rows:1fr 1fr;gap:14px;min-height:0">
+        <div class="card glass up" style="--d:7"><h3>Earnings by device</h3><div class="donutwrap"><svg viewBox="0 0 120 120" data-donut='[[56,"#8b5cf6"],[34,"#22d3ee"],[10,"#f472b6"]]'></svg><div class="legend"><div><span><i style="background:#8b5cf6"></i>Mobile</span><b>56%</b></div><div><span><i style="background:#22d3ee"></i>Desktop</span><b>34%</b></div><div><span><i style="background:#f472b6"></i>Tablet</span><b>10%</b></div></div></div></div>
+        <div class="card glass up" style="--d:8"><h3>Top sites<small>Full report →</small></h3>
+          <div class="site"><div>financetips.example<em>$8,178</em></div><div class="bar"><i class="grow" style="width:100%"></i></div></div>
+          <div class="site"><div>gamezone.example<em>$7,508</em></div><div class="bar"><i class="grow" style="width:92%"></i></div></div>
+          <div class="site"><div>travelnook.example<em>$5,280</em></div><div class="bar"><i class="grow" style="width:65%"></i></div></div></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ======================= B ======================= -->
+<div class="label"><b>B · Obsidian lime</b><span>Near-black bento grid, electric lime highlights, a cursor spotlight on every card.</span><i>Dark bento</i></div>
+<section class="frame tB">
+  <div class="glowtop"></div>
+  <div class="nav up"><div class="lg"><b><svg class="i" style="width:16px"><use href="#a"/></svg></b>AdSense Hub</div><span class="t on">Overview</span><span class="t">Reports</span><span class="t">Sub-admins</span><span class="t">Connections</span><span class="t">Activity</span><div class="av">A</div></div>
+  <div class="bento">
+    <div class="cell hero up" style="--d:1"><div class="eyebrow">Estimated earnings · last 30 days</div><div class="big"><sup>$</sup><span data-count="30300.79" data-dec="2">0</span></div><span class="pill">▲ 3.4% vs previous period</span><div class="ch" data-area="B"></div></div>
+    <div class="cell c2 up" style="--d:2"><div class="eyebrow">Impressions</div><div class="mini"><div><div class="v" data-count="5687438">0</div><span class="pill">▲ 3.1%</span></div><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#1d1d22" stroke-width="10"/><circle cx="50" cy="50" r="40" fill="none" stroke="#a3e635" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" style="animation:drawTo 1.6s .6s forwards;--to:24"/></svg></div></div>
+      <div style="position:absolute;left:22px;right:22px;bottom:18px"><div class="eyebrow" style="margin-bottom:8px">Clicks</div><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:26px;letter-spacing:-1px" data-count="100056">0</b><span style="font-size:12.5px;color:#bef264;font-weight:800">▲ 4.5%</span></div></div></div>
+    <div class="cell c3 up" style="--d:3"><div class="eyebrow">Top countries</div><div class="list">
+      <div class="li"><span>United States</span><div class="bar"><i class="grow" style="width:100%"></i></div><em>$12,052</em></div>
+      <div class="li"><span>United Kingdom</span><div class="bar"><i class="grow" style="width:36%"></i></div><em>$4,341</em></div>
+      <div class="li"><span>Canada</span><div class="bar"><i class="grow" style="width:26%"></i></div><em>$3,157</em></div>
+      <div class="li"><span>Germany</span><div class="bar"><i class="grow" style="width:24%"></i></div><em>$2,860</em></div></div></div>
+    <div class="cell c4 up" style="--d:4"><div class="eyebrow">Device split</div><div class="seg"><i class="grow" style="width:56%;background:#a3e635"></i><i class="grow" style="width:34%;background:#4ade80"></i><i class="grow" style="width:10%;background:#365314"></i></div>
+      <div class="lgd"><div><span><i style="background:#a3e635"></i>Mobile</span><b>56%</b></div><div><span><i style="background:#4ade80"></i>Desktop</span><b>34%</b></div><div><span><i style="background:#365314"></i>Tablet</span><b>10%</b></div></div></div>
+    <div class="cell c5 up" style="--d:5"><div class="eyebrow">Page RPM</div><div class="gauge"><svg viewBox="0 0 210 118"><path d="M15 105 A90 90 0 0 1 195 105" fill="none" stroke="#1d1d22" stroke-width="16" stroke-linecap="round"/><path d="M15 105 A90 90 0 0 1 195 105" fill="none" stroke="#a3e635" stroke-width="16" stroke-linecap="round" pathLength="100" style="stroke-dasharray:100;stroke-dashoffset:100;animation:drawTo 1.8s .6s forwards;--to:34" /></svg></div><div class="gv" data-count="9.26" data-prefix="$" data-dec="2">$0</div></div>
+  </div>
+</section>
+
+<!-- ======================= C ======================= -->
+<div class="label"><b>C · Solar glass</b><span>Light and airy: pastel gradient mesh, frosted white cards, vivid blue to pink accents.</span><i>Light premium</i></div>
+<section class="frame tC">
+  <div class="mesh"></div>
+  <div class="rail gl up" style="--d:0"><div class="mk"></div><div class="ri on"><svg class="i"><use href="#g"/></svg></div><div class="ri"><svg class="i"><use href="#f"/></svg></div><div class="ri"><svg class="i"><use href="#u"/></svg></div><div class="ri"><svg class="i"><use href="#p"/></svg></div><div class="ri"><svg class="i"><use href="#a"/></svg></div></div>
+  <div class="col">
+    <div class="top up" style="--d:1"><div><h2>Good evening, <span>Administrator</span></h2><div class="sub">Oct 30 – Nov 28, 2026 · compared with the previous 30 days</div></div><div class="seg"><span>Today</span><span>7D</span><span class="on">30D</span><span>90D</span><span>YTD</span></div></div>
+    <div class="kpis">
+      <div class="kpi gl up" style="--d:2;--sh:rgba(79,124,255,.45)"><div class="ico" style="background:linear-gradient(135deg,#4f7cff,#6aa4ff)"><svg class="i"><use href="#d"/></svg></div><span class="tr">▲ 3.4%</span><div class="v" data-count="30300.79" data-prefix="$" data-dec="2">$0</div><div class="l">Estimated earnings</div></div>
+      <div class="kpi gl up" style="--d:3;--sh:rgba(192,75,255,.4)"><div class="ico" style="background:linear-gradient(135deg,#a855f7,#d946ef)"><svg class="i"><use href="#e"/></svg></div><span class="tr">▲ 3.2%</span><div class="v" data-count="3273610">0</div><div class="l">Page views</div></div>
+      <div class="kpi gl up" style="--d:4;--sh:rgba(255,111,163,.45)"><div class="ico" style="background:linear-gradient(135deg,#ff6fa3,#ff8f6b)"><svg class="i"><use href="#c"/></svg></div><span class="tr">▲ 4.5%</span><div class="v" data-count="100056">0</div><div class="l">Clicks</div></div>
+      <div class="kpi gl up" style="--d:5;--sh:rgba(16,185,129,.4)"><div class="ico" style="background:linear-gradient(135deg,#10b981,#34d399)"><svg class="i"><use href="#t"/></svg></div><span class="tr">▲ 0.3%</span><div class="v" data-count="9.26" data-prefix="$" data-dec="2">$0</div><div class="l">Page RPM</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card gl up" style="--d:6"><h3>Performance trend<small>Estimated earnings · daily</small></h3><div class="chartbox" data-area="C"></div></div>
+      <div class="card gl up" style="--d:7"><h3>Top sites<small>Full report →</small></h3>
+        <div class="row"><div class="lt" style="background:linear-gradient(135deg,#4f7cff,#6aa4ff)">F</div><div><b>financetips.example</b><div class="bar"><i class="grow" style="width:100%;background:linear-gradient(90deg,#4f7cff,#6aa4ff)"></i></div></div><em>$8,178</em></div>
+        <div class="row"><div class="lt" style="background:linear-gradient(135deg,#a855f7,#d946ef)">G</div><div><b>gamezone.example</b><div class="bar"><i class="grow" style="width:92%;background:linear-gradient(90deg,#a855f7,#d946ef)"></i></div></div><em>$7,508</em></div>
+        <div class="row"><div class="lt" style="background:linear-gradient(135deg,#ff6fa3,#ff8f6b)">T</div><div><b>travelnook.example</b><div class="bar"><i class="grow" style="width:65%;background:linear-gradient(90deg,#ff6fa3,#ff8f6b)"></i></div></div><em>$5,280</em></div>
+        <div class="row"><div class="lt" style="background:linear-gradient(135deg,#10b981,#34d399)">R</div><div><b>recipes.example</b><div class="bar"><i class="grow" style="width:49%;background:linear-gradient(90deg,#10b981,#34d399)"></i></div></div><em>$4,005</em></div>
+        <div class="row"><div class="lt" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)">T</div><div><b>techbuzz.example</b><div class="bar"><i class="grow" style="width:35%;background:linear-gradient(90deg,#f59e0b,#fbbf24)"></i></div></div><em>$2,881</em></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+var data=[];for(var i=0;i<30;i++){var v=1000+Math.sin(i/2.2)*120+i*4+(rnd()-.5)*160;if(i%7==5||i%7==6)v-=120;data.push(v)}
+function pts(vals,w,h,pt,pb){var mx=Math.max.apply(0,vals),mn=Math.min.apply(0,vals)-60,r=mx-mn;return vals.map(function(v,i){return[i/(vals.length-1)*w,h-pb-((v-mn)/r)*(h-pt-pb)]})}
+function smooth(p){var d='M'+p[0][0]+' '+p[0][1];for(var i=1;i<p.length;i++){var a=p[i-1],b=p[i],cx=(a[0]+b[0])/2;d+=' C'+cx+' '+a[1]+' '+cx+' '+b[1]+' '+b[0]+' '+b[1]}return d}
+function area(el,k){
+ var w=700,h=250,p=pts(data,w,h,20,22),line=smooth(p),ar=line+' L'+w+' '+h+' L0 '+h+'Z',last=p[p.length-1];
+ var cfg={A:{c1:'#a78bfa',c2:'#22d3ee',f1:'rgba(139,92,246,.5)',f2:'rgba(34,211,238,0)',grid:'rgba(255,255,255,.07)',txt:'#8e97bd',glow:1},
+  B:{c1:'#a3e635',c2:'#a3e635',f1:'rgba(163,230,53,.32)',f2:'rgba(163,230,53,0)',grid:'rgba(255,255,255,.05)',txt:'#6b6b76',glow:1,nogrid:1},
+  C:{c1:'#4f7cff',c2:'#ff6fa3',f1:'rgba(160,110,255,.35)',f2:'rgba(255,111,163,0)',grid:'rgba(88,70,180,.10)',txt:'#7a76a8'}}[k];
+ var id='g'+k, grid='';
+ if(!cfg.nogrid)for(var i=0;i<5;i++){var y=20+i*(h-42)/4;grid+='<line x1="0" x2="'+w+'" y1="'+y+'" y2="'+y+'" stroke="'+cfg.grid+'" stroke-dasharray="3 6"/>'}
+ var labels='';if(!cfg.nogrid)['$800','$900','$1,000','$1,100','$1,200'].reverse().forEach(function(t,i){labels+='<text x="6" y="'+(16+i*(h-42)/4)+'" fill="'+cfg.txt+'" font-size="11" font-weight="600">'+t+'</text>'});
+ el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><defs><linearGradient id="l'+id+'" x1="0" x2="1"><stop offset="0" stop-color="'+cfg.c1+'"/><stop offset="1" stop-color="'+cfg.c2+'"/></linearGradient><linearGradient id="a'+id+'" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="'+cfg.f1+'"/><stop offset="1" stop-color="'+cfg.f2+'"/></linearGradient>'+(cfg.glow?'<filter id="f'+id+'" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>':'')+'</defs>'+grid+labels
+  +'<path d="'+ar+'" fill="url(#a'+id+')" class="fade"/>'+(cfg.glow?'<path d="'+line+'" fill="none" stroke="url(#l'+id+')" stroke-width="6" opacity=".55" filter="url(#f'+id+')" pathLength="1" class="draw"/>':'')
+  +'<path d="'+line+'" fill="none" stroke="url(#l'+id+')" stroke-width="3.2" stroke-linecap="round" pathLength="1" class="draw" vector-effect="non-scaling-stroke"/>'
+  +'<g class="fade"><circle cx="'+last[0]+'" cy="'+last[1]+'" r="5" fill="'+cfg.c2+'" class="pulse"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="5.5" fill="#fff" stroke="'+cfg.c2+'" stroke-width="3"/></g></svg>';
+}
+document.querySelectorAll('[data-area]').forEach(function(e){area(e,e.dataset.area)});
+document.querySelectorAll('[data-spark]').forEach(function(s,j){var c=s.dataset.spark,d=data.map(function(v,i){return v+Math.sin(i+j)*60+j*40}),p=pts(d,200,48,6,4),l=smooth(p);
+ s.innerHTML='<defs><linearGradient id="sp'+j+'" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="'+c+'" stop-opacity=".4"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient></defs><path d="'+l+' L200 48 L0 48Z" fill="url(#sp'+j+')"/><path d="'+l+'" fill="none" stroke="'+c+'" stroke-width="2" vector-effect="non-scaling-stroke" pathLength="1" class="draw"/>'});
+document.querySelectorAll('[data-donut]').forEach(function(s){var seg=JSON.parse(s.dataset.donut),off=0,h='<circle cx="60" cy="60" r="44" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="14"/>';
+ seg.forEach(function(g,i){h+='<circle cx="60" cy="60" r="44" fill="none" stroke="'+g[1]+'" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="'+(g[0]-4)+' '+(104-g[0])+'" stroke-dashoffset="'+(-off)+'" style="opacity:0;animation:fade .8s '+(.5+i*.3)+'s forwards"/>';off+=g[0]});s.innerHTML=h});
+document.querySelectorAll('[data-count]').forEach(function(el,i){var to=+el.dataset.count,dec=+(el.dataset.dec||0),pre=el.dataset.prefix||'',t0=null;
+ var t0=Date.now()+200;function show(v){el.textContent=pre+v.toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec})}
+ var iv=setInterval(function(){var p=Math.min(1,Math.max(0,(Date.now()-t0)/1500)),e=1-Math.pow(1-p,4);show(to*e);if(p>=1){clearInterval(iv);show(to)}},30);});
+document.querySelectorAll('.tB .cell').forEach(function(c){c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')})});
+</script>
+</body></html>
