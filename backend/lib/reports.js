@@ -78,7 +78,7 @@ async function runReport(user, body = {}) {
   const perm = effective(user);
   const metrics = [...new Set(arr(body.metrics, 'metrics', 30))];
   const dimensions = [...new Set(arr(body.dimensions, 'dimensions', 6))];
-  const dimFilters = arr(body.filters, 'filters', 30);
+  const dimFilters = arr(body.filters, 'filters', 100);
   const metFilters = arr(body.metricFilters, 'metricFilters', 10);
   const limit = Math.min(Math.max(parseInt(body.limit, 10) || 1000, 1), 10000);
 

@@ -6,6 +6,7 @@ import { useAuth, useToast } from '../context/providers.jsx';
 import { csvCell, downloadFile, fmt, groupBy, HELP, KC, metricIcon, MOPS, OPS, opLabel, PRESETS, prettyRange, previousRange } from '../lib/format.js';
 import { lineOptions, useChartColors } from '../lib/charts.js';
 import { Delta, HelpTip, Icon } from '../components/ui.jsx';
+import MultiSelect from '../components/MultiSelect.jsx';
 
 const R_PRESETS = PRESETS.filter((p) => p[0] !== 'CUSTOM').concat([['CUSTOM', 'Custom range']]);
 const DEFAULT_METRICS = ['ESTIMATED_EARNINGS', 'PAGE_VIEWS', 'IMPRESSIONS', 'CLICKS', 'IMPRESSIONS_CTR', 'PAGE_VIEWS_RPM', 'COST_PER_CLICK'];
@@ -18,6 +19,27 @@ const QUICK = [
 const TIME = ['DATE', 'WEEK', 'MONTH'];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const toggleIn = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+const PERIOD_VIEWS = ['today', 'yesterday', 'last7', 'last30']; // these only change the period; grouping, metrics and filters stay
+const OP_TEXT = { EQUALS: 'is any of', NOT_EQUALS: 'is none of' };
+
+// Several "equals" (or "does not equal") filters on one dimension read as one chip: Site is any of a, b, c.
+// `at` holds the positions in the filter list so the whole chip can be removed at once.
+function groupFilters(filters) {
+  const out = [], seen = {};
+  filters.forEach((f, i) => {
+    const multi = f.operator === 'EQUALS' || f.operator === 'NOT_EQUALS', key = f.dimension + '|' + f.operator;
+    if (multi && seen[key] !== undefined) { out[seen[key]].values.push(f.value); out[seen[key]].at.push(i); return; }
+    if (multi) seen[key] = out.length;
+    out.push({ dimension: f.dimension, operator: f.operator, values: [f.value], at: [i] });
+  });
+  return out;
+}
+const groupText = (g, dimLabel) => {
+  const op = g.values.length === 1 && OP_TEXT[g.operator] ? (g.operator === 'EQUALS' ? 'is' : 'is not') : OP_TEXT[g.operator] || opLabel(g.operator);
+  const v = g.values.length > 3 ? g.values.slice(0, 3).join(', ') + ` +${g.values.length - 3} more` : g.values.join(', ');
+  return [dimLabel(g.dimension), op, v];
+};
+const sortValues = (dim, list) => (/^(DATE|WEEK|MONTH)$/.test(dim) ? list.slice().sort().reverse() : list.slice().sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })));
 
 export default function Reports() {
   const { me } = useAuth(); const toast = useToast(), loc = useLocation(), colors = useChartColors();
@@ -47,8 +69,12 @@ export default function Reports() {
   const quickQ = (id, base) => {
     const v = id === 'last30' ? ['last30', '', 'LAST_30_DAYS', ['DATE']] : QUICK.find((x) => x[0] === id); if (!v) return null;
     const preset = v[2] || (base && base.preset) || 'LAST_30_DAYS';
-    return { q: { preset, start: preset === 'CUSTOM' ? (base && base.start) || '' : '', end: preset === 'CUSTOM' ? (base && base.end) || '' : '', dims: dimIds(v[3]).filter(haveD), metrics: defMetrics(), filters: [], mfilters: [] },
-      sort: v[4] && haveM(v[4]) ? { id: v[4], dir: -1 } : null };
+    // a quick view never throws away the filters or metrics already chosen; only "Reset" does that.
+    // The date pills change just the period and leave the grouping alone.
+    const keep = base && base.metrics ? base : null, period = PERIOD_VIEWS.includes(id) && keep;
+    return { q: { preset, start: preset === 'CUSTOM' ? (base && base.start) || '' : '', end: preset === 'CUSTOM' ? (base && base.end) || '' : '',
+      dims: period ? keep.dims : dimIds(v[3]).filter(haveD), metrics: keep && keep.metrics.length ? keep.metrics : defMetrics(), filters: keep ? keep.filters : [], mfilters: keep ? keep.mfilters : [] },
+    sort: period ? null : v[4] && haveM(v[4]) ? { id: v[4], dir: -1 } : null, keepSort: !!period };
   };
   const initial = useMemo(() => {
     const h = fromHash(); if (h) return { q: h, quick: '' };
@@ -80,7 +106,8 @@ export default function Reports() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { run(q, { sort: initial.sort || undefined }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const applyQuick = (id) => { const r = quickQ(id, q); if (!r) return; setQ(r.q); setQuick(id); run(r.q, { sort: r.sort || undefined }); };
+  const applyQuick = (id) => { const r = quickQ(id, q); if (!r) return; setQ(r.q); setQuick(id); run(r.q, { sort: r.sort || undefined, keepSort: r.keepSort }); };
+  const dropGroup = (g) => { const nq = { ...q, filters: q.filters.filter((_, j) => !g.at.includes(j)) }; setQ(nq); setQuick(''); run(nq, { keepSort: true }); };
   const setPreset = (p) => { const nq = { ...q, preset: p, ...(p === 'CUSTOM' ? {} : { start: '', end: '' }) }; setQ(nq); setQuick(''); if (p !== 'CUSTOM') run(nq, { keepSort: true }); };
   const edit = (patch) => { setQ((x) => ({ ...x, ...patch })); setQuick(''); };
   const reset = () => { const nq = { preset: 'LAST_30_DAYS', start: '', end: '', dims: haveD('DATE') ? ['DATE'] : [], metrics: defMetrics(), filters: [], mfilters: [] }; setQ(nq); setQuick(haveD('DATE') ? 'last30' : ''); run(nq); };
@@ -109,8 +136,8 @@ export default function Reports() {
   };
 
   if (!me.metrics.length) return <div className="card empty">No metrics have been enabled for your account yet. Ask an admin to grant access.</div>;
-  const nf = q.filters.length + q.mfilters.length;
-  const sub = rr ? `${prettyRange(rr.range.start, rr.range.end)} · ${q.dims.length ? 'grouped by ' + q.dims.map((d) => dimLabel(d).toLowerCase()).join(' › ') : 'total only'}${nf ? ` · ${nf} filter${nf > 1 ? 's' : ''}` : ''}` : 'Build a detailed report: choose a period, how to group the data, and which numbers to show.';
+  const nf = q.filters.length + q.mfilters.length, shownFilters = groupFilters(q.filters).length + q.mfilters.length;
+  const sub = rr ? `${prettyRange(rr.range.start, rr.range.end)} · ${q.dims.length ? 'grouped by ' + q.dims.map((d) => dimLabel(d).toLowerCase()).join(' › ') : 'total only'}${nf ? ` · ${shownFilters} filter${shownFilters > 1 ? 's' : ''}` : ''}` : 'Build a detailed report: choose a period, how to group the data, and which numbers to show.';
 
   return (
     <>
@@ -129,6 +156,13 @@ export default function Reports() {
 
       <Builder {...{ q, edit, setPreset, open, setOpen, apply, reset, me, haveD, haveM, dimLabel, metLabel, savedKey, setQ, setQuick, run, toast }} />
 
+      {!open && nf > 0 && (
+        <div className="chips activefilters"><span className="note">Filters</span>
+          {groupFilters(q.filters).map((g) => { const [d, o, v] = groupText(g, dimLabel); return <span className="fchip" key={g.at.join()}>{d} <i>{o}</i> {v}<button aria-label="Remove filter" onClick={() => dropGroup(g)}>✕</button></span>; })}
+          {q.mfilters.map((x, i) => <span className="fchip" key={'m' + i}>{metLabel(x.metric)} <i>{opLabel(x.operator)}</i> {x.value}<button aria-label="Remove filter" onClick={() => { const nq = { ...q, mfilters: q.mfilters.filter((_, j) => j !== i) }; setQ(nq); setQuick(''); run(nq, { keepSort: true }); }}>✕</button></span>)}
+        </div>
+      )}
+
       {err ? <div className="errbox">{err} <button className="btn small" style={{ marginLeft: 10 }} onClick={apply}>Retry</button></div>
         : loading || !rr ? <><div className="sumrow">{[0, 1, 2, 3].map((i) => <div className="skeleton" key={i} />)}</div><div className="skeleton" style={{ height: 320 }} /></>
           : !rr.rows.length ? (
@@ -143,7 +177,7 @@ export default function Reports() {
 }
 
 function Builder({ q, edit, setPreset, open, setOpen, apply, reset, me, haveD, haveM, dimLabel, metLabel, savedKey, setQ, setQuick, run, toast }) {
-  const [fb, setFb] = useState('dim'), [field, setField] = useState(''), [op, setOp] = useState(''), [val, setVal] = useState('');
+  const [fb, setFb] = useState('dim'), [field, setField] = useState(''), [op, setOp] = useState(''), [val, setVal] = useState(''), [vals, setVals] = useState([]), [loadingVals, setLoadingVals] = useState(false);
   const [dimSearch, setDimSearch] = useState(''), [metSearch, setMetSearch] = useState(''), [values, setValues] = useState([]), [saveName, setSaveName] = useState('');
   // saved reports live in the database (per person); reports saved in this browser before that are moved over once
   const [saved, setSaved] = useState([]);
@@ -160,17 +194,35 @@ function Builder({ q, edit, setPreset, open, setOpen, apply, reset, me, haveD, h
     })();
     return () => { alive = false; };
   }, [savedKey]);
-  const fields = fb === 'dim' ? me.dimensions.map((d) => [d.id, d.label]) : me.metrics.map((m) => [m.id, m.label]), ops = fb === 'dim' ? OPS : MOPS;
-  const f = field && fields.some((x) => x[0] === field) ? field : fields[0] && fields[0][0], o = op && ops.some((x) => x[0] === op) ? op : ops[0][0];
-  useEffect(() => { if (!open || fb !== 'dim' || !f) return; let live = true; api('/values?dimension=' + encodeURIComponent(f)).then((r) => live && setValues(r.values)).catch(() => live && setValues([])); return () => { live = false; }; }, [open, fb, f]);
+  const fields = fb === 'dim' ? me.dimensions.map((d) => [d.id, d.label]) : me.metrics.map((m) => [m.id, m.label]);
+  const f = field && fields.some((x) => x[0] === field) ? field : fields[0] && fields[0][0];
+  // a sub-admin's site limit only understands "equals", so that field offers just the pick-from-list choice
+  const limited = fb === 'dim' && f === me.scopeDimension && me.user.role !== 'admin';
+  const ops = fb === 'dim' ? (limited ? OPS.filter((x) => x[0] === 'EQUALS') : OPS).map(([k, l]) => [k, OP_TEXT[k] || l]) : MOPS;
+  const o = op && ops.some((x) => x[0] === op) ? op : ops[0][0];
+  const multi = fb === 'dim' && (o === 'EQUALS' || o === 'NOT_EQUALS');
+  useEffect(() => {
+    if (!open || fb !== 'dim' || !f) return undefined;
+    let live = true; setLoadingVals(true);
+    api('/values?dimension=' + encodeURIComponent(f)).then((r) => live && setValues(sortValues(f, r.values))).catch(() => live && setValues([])).finally(() => live && setLoadingVals(false));
+    return () => { live = false; };
+  }, [open, fb, f]);
+  const pickField = (v) => { setField(v); setOp(''); setVals([]); setVal(''); };
   const addFilter = () => {
+    if (multi) {
+      const fresh = vals.filter((v) => !q.filters.some((x) => x.dimension === f && x.operator === o && x.value === v));
+      if (!vals.length) return toast('Pick at least one value');
+      if (fresh.length) edit({ filters: [...q.filters, ...fresh.map((v) => ({ dimension: f, operator: o, value: v }))] });
+      setVals([]); return;
+    }
     if (val.trim() === '') return toast('Type a value for the filter');
     if (fb === 'dim') edit({ filters: [...q.filters, { dimension: f, operator: o, value: val.trim() }] }); else edit({ mfilters: [...q.mfilters, { metric: f, operator: o, value: val.trim() }] });
     setVal('');
   };
   const dimGroups = Object.entries(groupBy(me.dimensions)), metGroups = Object.entries(groupBy(me.metrics));
-  const chips = [...q.filters.map((x, i) => [`${dimLabel(x.dimension)}`, x, () => edit({ filters: q.filters.filter((_, j) => j !== i) })]), ...q.mfilters.map((x, i) => [`${metLabel(x.metric)}`, x, () => edit({ mfilters: q.mfilters.filter((_, j) => j !== i) })])];
-  const nf = chips.length;
+  const chips = [...groupFilters(q.filters).map((g) => [groupText(g, dimLabel), () => edit({ filters: q.filters.filter((_, j) => !g.at.includes(j)) })]),
+    ...q.mfilters.map((x, i) => [[metLabel(x.metric), opLabel(x.operator), x.value], () => edit({ mfilters: q.mfilters.filter((_, j) => j !== i) })])];
+  const nf = q.filters.length + q.mfilters.length;
 
   return (
     <div className="card builder">
@@ -202,17 +254,19 @@ function Builder({ q, edit, setPreset, open, setOpen, apply, reset, me, haveD, h
             <input className="mini-search" placeholder="Search metrics…" value={metSearch} onChange={(e) => setMetSearch(e.target.value)} />
             <div className="pickgrid">{metGroups.map(([g, l]) => <GroupChips key={g} g={g} list={l.filter((m) => m.label.toLowerCase().includes(metSearch.toLowerCase()))} on={(id) => q.metrics.includes(id)} click={(id) => edit({ metrics: toggleIn(q.metrics, id) })} tip />)}</div></div>
           <div className="bsec"><div className="sec-h">4 · Filters</div>
-            <div className="seg" style={{ marginBottom: 8 }}><button className={fb === 'dim' ? 'on' : ''} onClick={() => { setFb('dim'); setField(''); setOp(''); }}>Dimension</button><button className={fb === 'metric' ? 'on' : ''} onClick={() => { setFb('metric'); setField(''); setOp(''); }}>Metric value</button></div>
-            <div className="frow">
-              <select value={f} onChange={(e) => setField(e.target.value)}>{fields.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-              <select value={o} onChange={(e) => setOp(e.target.value)}>{ops.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-              <input list="valuesList" type={fb === 'metric' ? 'number' : 'text'} step={fb === 'metric' ? 'any' : undefined} placeholder={fb === 'metric' ? 'Number' : 'Value'} value={val} onChange={(e) => setVal(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addFilter(); } }} />
-              <datalist id="valuesList">{values.map((v) => <option key={v} value={v} />)}</datalist>
-              <button className="btn" onClick={addFilter}><Icon name="plus" sm /> Add</button>
+            <div className="seg" style={{ marginBottom: 8 }}><button className={fb === 'dim' ? 'on' : ''} onClick={() => { setFb('dim'); pickField(''); }}>Dimension</button><button className={fb === 'metric' ? 'on' : ''} onClick={() => { setFb('metric'); pickField(''); }}>Metric value</button></div>
+            <div className={'frow' + (fb === 'dim' ? ' dimrow' : '')}>
+              <select value={f} onChange={(e) => pickField(e.target.value)}>{fields.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+              <select value={o} onChange={(e) => { setOp(e.target.value); setVals([]); }}>{ops.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+              {multi
+                ? <MultiSelect options={values} value={vals} onChange={setVals} loading={loadingVals} placeholder={`Select ${(fields.find((x) => x[0] === f) || ['', 'values'])[1].toLowerCase()}…`} />
+                : <input type={fb === 'metric' ? 'number' : 'text'} step={fb === 'metric' ? 'any' : undefined} placeholder={fb === 'metric' ? 'Number' : 'Value'} value={val} onChange={(e) => setVal(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addFilter(); } }} />}
+              <button className="btn" onClick={addFilter}><Icon name="plus" sm /> Add{multi && vals.length > 1 ? ` ${vals.length}` : ''}</button>
             </div>
             <div className="chips" style={{ margin: '10px 0 0' }}>
-              {chips.length ? chips.map(([l, x, rm], i) => <span className="fchip" key={i}>{l} <i>{opLabel(x.operator)}</i> {x.value}<button aria-label="Remove filter" onClick={rm}>✕</button></span>) : <span className="note">No filters. The report covers everything you can access.</span>}
-            </div></div>
+              {chips.length ? chips.map(([[d, op2, v], rm], i) => <span className="fchip" key={i}>{d} <i>{op2}</i> {v}<button aria-label="Remove filter" onClick={rm}>✕</button></span>) : <span className="note">No filters. The report covers everything you can access.</span>}
+            </div>
+            {nf > 0 && <div className="note" style={{ marginTop: 8 }}>Filters stay when you change the period. Press “Apply report” to run the report with the filters above.</div>}</div>
           <div className="bsec savedrow"><div className="sec-h">Saved reports</div>
             <div className="chips">{saved.length ? saved.map((x, i) => (
               <span className="fchip" key={i}><button className="linkish" onClick={() => { setQ(x.config); setQuick(''); run(x.config); }}>{x.name}</button><button aria-label="Delete saved report" onClick={async () => { try { await api('/saved-reports/' + x.id, { method: 'DELETE' }); reload(); } catch (e) { toast(e.message); } }}>✕</button></span>
